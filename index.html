@@ -161,14 +161,28 @@
   .step p { padding-left: 26px; margin-top: 6px; }
   @media (max-width: 767px) { .how .head { position: static; } .how .split { row-gap: 40px; } .steps { gap: 28px; } }
 
-  /* What you get: stacked header, ruled two-column list, featured assistant row */
-  .deliver { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 64px; margin-top: 48px; }
-  .deliver > div { padding-top: 20px; }
-  .deliver p { font-size: 16px; }
-  .deliver .feature { grid-column: 1 / -1; background: var(--panel); border-radius: 16px; padding: 28px 32px; }
+  /* What you get: uneven bento. Heading and four ruled documents on the left, a tall assistant tile on the right */
+  .bento {
+    display: grid; gap: 40px 48px; align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas: "head head ai" "a b ai" "c d ai";
+  }
+  .bento .b-head { grid-area: head; }
+  .bento .b-a { grid-area: a; } .bento .b-b { grid-area: b; } .bento .b-c { grid-area: c; } .bento .b-d { grid-area: d; }
+  .bento > .rule { padding-top: 20px; }
+  .bento > .rule p { font-size: 16px; }
+  .ai { grid-area: ai; align-self: stretch; display: flex; flex-direction: column; background: var(--panel); border-radius: 16px; padding: 32px; }
+  .ai h3 { font-size: 22px; letter-spacing: -0.02em; }
+  .ai > p { font-size: 16px; }
+  .chat { margin-top: auto; padding-top: 32px; display: grid; gap: 10px; }
+  .chat p { margin: 0; font-size: 15px; line-height: 1.45; }
+  .chat .label { font-size: 13px; color: var(--mute); }
+  .chat .q { justify-self: end; max-width: 85%; padding: 12px 16px; border-radius: 16px; background: var(--btn-bg); color: var(--btn-fg); }
+  .chat .a { max-width: 94%; padding: 14px 16px; border-radius: 16px; background: var(--bg); color: var(--text); }
+  .chat .a span { display: block; margin-top: 8px; font-size: 13px; color: var(--mute); }
   @media (max-width: 767px) {
-    .deliver { grid-template-columns: 1fr; gap: 28px; margin-top: 40px; }
-    .deliver .feature { padding: 24px; }
+    .bento { grid-template-columns: 1fr; grid-template-areas: "head" "a" "b" "c" "d" "ai"; gap: 28px; }
+    .ai { padding: 24px; }
   }
 
   /* Pricing: two plans */
@@ -180,27 +194,39 @@
   .plan .for { margin-top: 8px; font-size: 15px; color: var(--text); }
   .plan .desc { margin-top: 20px; padding-top: 20px; font-size: 16px; text-wrap: balance; }
   .plans + .small { margin-top: 20px; max-width: 36em; }
+  /* The full package is set as a light card on the navy, so the two plans read differently */
+  .plan.invert {
+    --bg: #f5f7fb; --panel: #e9eef6; --ink: #13294b; --text: #34476a; --mute: #5b6d8c; --line: #d6dde9;
+    background: var(--bg); border-color: var(--bg); color: var(--text);
+  }
   @media (max-width: 767px) { .plans { grid-template-columns: 1fr; margin-top: 40px; } .plan { padding: 28px 24px; } }
 
-  /* Brokers: rule centred in the gap, same split as How it works */
+  /* Navy half spacing */
   main > section.brokers { margin-top: calc(var(--gap) / 2); }
   main > section.navy { margin-top: 0; padding-top: var(--gap); }
   main > section.navy.navy-start { margin-top: var(--gap); }
   main > section.navy.brokers { padding-top: calc(var(--gap) / 2); }
-  .brokers .split { padding-top: calc(var(--gap) / 2); align-items: baseline; }
-  .brokers h2 { font-size: clamp(26px, 2.4vw, 30px); }
-  .brokers p { margin-top: 0; text-wrap: balance; }
-  @media (max-width: 767px) { .brokers .split { row-gap: 16px; } }
+  /* Overlap navy blocks by 1px so sub-pixel rounding never shows a seam between them */
+  main > section.navy:not(.navy-start) { margin-top: -1px; }
+  /* Brokers: a large statement, with the answer offset to the right underneath */
+  .statement { padding-top: calc(var(--gap) / 2); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .statement h2 { grid-column: 1 / 10; font-size: clamp(32px, 4.4vw, 56px); line-height: 1.05; letter-spacing: -0.035em; }
+  .statement p { grid-column: 7 / 13; margin-top: 28px; text-wrap: balance; }
+  @media (max-width: 767px) {
+    .statement { grid-template-columns: 1fr; }
+    .statement h2, .statement p { grid-column: 1 / -1; }
+    .statement p { margin-top: 16px; }
+  }
 
   /* Closing */
   .close { text-align: center; }
-  .close h2 { font-size: clamp(32px, 3.8vw, 46px); }
+  .close h2 { font-size: clamp(36px, 5vw, 64px); line-height: 1.04; letter-spacing: -0.035em; }
   .close h2 + p { margin: 16px auto 0; max-width: 44ch; text-wrap: balance; }
   .close .actions { justify-content: center; }
 
   /* Footer */
   footer { margin-top: var(--gap); }
-  footer.navy { margin-top: 0; padding-top: var(--gap); }
+  footer.navy { margin-top: -1px; padding-top: var(--gap); }
   .foot { padding: 40px 0 48px; }
   .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
   .foot nav { gap: 24px; flex-wrap: wrap; }
@@ -317,16 +343,24 @@
 
   <section class="navy navy-start" id="included">
     <div class="wrap">
-      <div data-reveal>
-        <h2>What you get</h2>
-        <p>Written in plain language as Google Docs or Word files, and it all stays with the business when you sell.</p>
-      </div>
-      <div class="deliver">
-        <div class="rule" data-reveal style="--i:0"><h3>Owner-dependence report</h3><p>The tasks, customer relationships and decisions only you handle, ranked by how much each would concern a buyer.</p></div>
-        <div class="rule" data-reveal style="--i:1"><h3>Operations manual</h3><p>Step-by-step procedures for the jobs you do, written so someone else can do them.</p></div>
-        <div class="rule" data-reveal style="--i:0"><h3>Staff procedures</h3><p>The same for the key roles your team covers, checked by the people who do the work.</p></div>
-        <div class="rule" data-reveal style="--i:1"><h3>Buyer handoff summary</h3><p>A short document showing how the business runs without you, ready for your broker to include in the sale materials.</p></div>
-        <div class="feature" data-reveal><h3>Ask-the-manual assistant</h3><p>An AI assistant that answers questions like &ldquo;How do we handle a warranty callback?&rdquo; using only your procedures, and says which one it used.</p></div>
+      <div class="bento">
+        <div class="b-head" data-reveal>
+          <h2>What you get</h2>
+          <p>Written in plain language as Google Docs or Word files, and it all stays with the business when you sell.</p>
+        </div>
+        <div class="b-a rule" data-reveal style="--i:0"><h3>Owner-dependence report</h3><p>The tasks, customer relationships and decisions only you handle, ranked by how much each would concern a buyer.</p></div>
+        <div class="b-b rule" data-reveal style="--i:1"><h3>Operations manual</h3><p>Step-by-step procedures for the jobs you do, written so someone else can do them.</p></div>
+        <div class="b-c rule" data-reveal style="--i:0"><h3>Staff procedures</h3><p>The same for the key roles your team covers, checked by the people who do the work.</p></div>
+        <div class="b-d rule" data-reveal style="--i:1"><h3>Buyer handoff summary</h3><p>A short document showing how the business runs without you, ready for your broker to include in the sale materials.</p></div>
+        <div class="ai" data-reveal style="--i:1">
+          <h3>Ask-the-manual assistant</h3>
+          <p>An AI assistant that answers your team&rsquo;s questions using only your procedures, and says which one it used.</p>
+          <div class="chat" aria-label="Example question and answer">
+            <p class="label">Example</p>
+            <p class="q">How do we handle a warranty callback?</p>
+            <p class="a">Check the original install date first. If it&rsquo;s within the warranty period, book the callback at no charge and note it on the job.<span>From: Warranty callbacks procedure</span></p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -344,7 +378,7 @@
           <p class="for">Your role only</p>
           <p class="desc rule">The <span class="nw">owner-dependence</span> report, an operations manual for the work you do yourself, and the <span class="nw">ask-the-manual</span> assistant.</p>
         </div>
-        <div class="plan" data-reveal style="--i:1">
+        <div class="plan invert" data-reveal style="--i:1">
           <h3>Full package</h3>
           <div class="price">$5,000 <small>one time</small></div>
           <p class="for">Your role plus two staff roles</p>
@@ -357,7 +391,7 @@
 
   <section class="brokers navy" id="brokers">
     <div class="wrap">
-      <div class="split rule" data-reveal>
+      <div class="statement rule" data-reveal>
         <h2>Working with a broker or exit planner?</h2>
         <p>We work alongside them. They handle the sale, and we make the business easier to hand over. Brokers can refer sellers to us directly.</p>
       </div>

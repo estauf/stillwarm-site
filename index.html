@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
 <title>Stillwarm | Get your business ready to sell</title>
 <meta name="description" content="Stillwarm documents how your business runs, so a buyer sees a business they can take over. Fixed price, agreed in writing before we start.">
 <meta name="claude:search" content="A one-page marketing website for Stillwarm, a fixed-price service that helps small business owners prepare to sell by documenting how the business runs without them. Visitors read why owner dependence lowers sale value, how the interviews work, what the package includes, an AI assistant that answers questions from the finished manual, two fixed prices, and a note for business brokers, then book a free call. Minimal white landing page with black text set in Inter.">
@@ -19,7 +20,16 @@
     Motion: one load sequence in the hero, one quiet reveal per block on scroll, hairlines that draw in
     with their block, and a reading-progress hairline under the header.
     Everything is off under prefers-reduced-motion, and content is never hidden without JavaScript.
+    Theme: the page is white until "What you get" reaches the middle of the screen, then every colour
+    token eases to its dark value together (registered custom properties), and back on the way up.
   */
+  @property --bg { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+  @property --panel { syntax: "<color>"; inherits: true; initial-value: #f5f5f5; }
+  @property --ink { syntax: "<color>"; inherits: true; initial-value: #111111; }
+  @property --text { syntax: "<color>"; inherits: true; initial-value: #444444; }
+  @property --mute { syntax: "<color>"; inherits: true; initial-value: #6b6b6b; }
+  @property --line { syntax: "<color>"; inherits: true; initial-value: #e6e6e6; }
+  @property --btn-hover { syntax: "<color>"; inherits: true; initial-value: #333333; }
   :root {
     color-scheme: light;
     --bg: #ffffff;
@@ -28,11 +38,26 @@
     --text: #444444;
     --mute: #6b6b6b;
     --line: #e6e6e6;
+    --btn-hover: #333333;
     --gap: 112px;
     --gutter: 24px;
     --ease: cubic-bezier(.22, 1, .36, 1);
   }
   @media (max-width: 767px) { :root { --gap: 72px; --gutter: 20px; } }
+
+  /* Dark half */
+  :root.dark {
+    --bg: #0b0b0b;
+    --panel: #171717;
+    --ink: #f4f4f4;
+    --text: #c2c2c2;
+    --mute: #959595;
+    --line: #2a2a2a;
+    --btn-hover: #d4d4d4;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root { transition: --bg .9s var(--ease), --panel .9s var(--ease), --ink .9s var(--ease), --text .9s var(--ease), --mute .9s var(--ease), --line .9s var(--ease), --btn-hover .9s var(--ease); }
+  }
 
   * { box-sizing: border-box; min-width: 0; }
   html { scroll-padding-top: 88px; }
@@ -77,7 +102,7 @@
     background: var(--ink); color: var(--bg); border: 1px solid var(--ink);
     transition: background-color .25s var(--ease), border-color .25s var(--ease), transform .15s var(--ease);
   }
-  .btn:hover { background: #333333; border-color: #333333; }
+  .btn:hover { background: var(--btn-hover); border-color: var(--btn-hover); }
   .btn:active { transform: scale(.98); }
   .link { font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: none; padding: 14px 0; }
   .link, nav .n, .foot nav a {
@@ -89,7 +114,7 @@
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
 
   /* Header */
-  header { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,0.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
   header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
   nav { display: flex; align-items: center; gap: 28px; }
   nav .n { font-size: 14px; color: var(--mute); text-decoration: none; padding: 12px 0; }
@@ -172,6 +197,7 @@
   @media (max-width: 767px) { .foot-row { flex-direction: column; align-items: flex-start; } .foot nav { gap: 4px 20px; } }
 
   /* Hairline rules: drawn with a pseudo-element so they can animate */
+  .theme-mark { display: block; height: 0; }
   .rule { position: relative; }
   .rule::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--line); transform-origin: left center; }
 
@@ -278,6 +304,7 @@
   </section>
 
   <section id="included">
+    <span class="theme-mark" aria-hidden="true"></span>
     <div class="wrap">
       <div data-reveal>
         <h2>What you get</h2>
@@ -362,6 +389,27 @@
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var items = [].slice.call(doc.querySelectorAll("[data-reveal], .rule:not(.facts)"));
     function show(el) { el.classList.add("is-in"); }
+
+    // Theme: dark once "What you get" passes the middle of the screen, light again above it.
+    var mark = doc.querySelector(".theme-mark");
+    var meta = doc.querySelector('meta[name="theme-color"]');
+    function setTheme() {
+      var dark = mark.getBoundingClientRect().top < window.innerHeight * 0.55;
+      if (dark !== doc.documentElement.classList.contains("dark")) {
+        doc.documentElement.classList.toggle("dark", dark);
+        if (meta) meta.setAttribute("content", dark ? "#0b0b0b" : "#ffffff");
+      }
+    }
+    if (mark) {
+      setTheme();
+      var ticking = false;
+      window.addEventListener("scroll", function () {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(function () { ticking = false; setTheme(); });
+      }, { passive: true });
+      window.addEventListener("resize", setTheme);
+    }
 
     if (reduce || !("IntersectionObserver" in window)) { items.forEach(show); return; }
 
